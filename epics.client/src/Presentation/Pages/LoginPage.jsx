@@ -3,7 +3,6 @@ import axios from "axios";
 import { useNavigate, Navigate } from "react-router-dom";
 import Swal from "sweetalert2";
 
-import mufgLogo from "../../../public/Mufg Logo.png";
 import { LogIn, User, Lock, Dice1, Dice2, Dice3, Dice4, Dice5, Dice6 } from "lucide-react";
 import withReactContent from "sweetalert2-react-content";
 
@@ -68,7 +67,7 @@ const Login = () => {
         <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 p-4 font-sans">
             {/* Logo + system title */}
             <div className="text-center mb-8">
-                <img src={mufgLogo} alt="Logo" className="mx-auto w-72" />
+                <img src="/Mufg Logo.png" alt="Logo" className="mx-auto w-72" />
                 <span className="block mt-2 text-2xl font-semibold text-gray-800">
                     EPICS
                 </span>
