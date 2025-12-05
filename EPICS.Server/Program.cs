@@ -18,6 +18,8 @@ builder.Services.AddAutoMapper(typeof(AppMapperProfile).Assembly);
 #region Services Register
 
 builder.Services.AddScoped<IUserTypeService, UserTypeService>();
+builder.Services.AddScoped<IDepartmentService, DepartmentService>();
+builder.Services.AddScoped<ICBDGroupService, CBDGroupService>();
 
 #endregion
 

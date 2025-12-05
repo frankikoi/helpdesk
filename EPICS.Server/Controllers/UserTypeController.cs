@@ -32,7 +32,7 @@ namespace EPICS.Server.Controllers
             catch (Exception ex)
             {
                 // Log the exception if needed
-                return StatusCode(500, $"An error occurred: {ex.Message}");
+                return StatusCode(500, $"An error occurred Getting all User Types: {ex.Message}");
             }
         }
 
@@ -57,7 +57,7 @@ namespace EPICS.Server.Controllers
             catch (Exception ex)
             {
                 // Log the exception if needed
-                return StatusCode(500, $"An error occurred: {ex.Message}");
+                return StatusCode(500, $"An error occurred Getting UserType by Id: {ex.Message}");
             }
         }
 
@@ -79,7 +79,7 @@ namespace EPICS.Server.Controllers
             catch (Exception ex)
             {
                 // Log the exception if needed
-                return StatusCode(500, $"An error occurred: {ex.Message}");
+                return StatusCode(500, $"An error occurred Saving of UserType: {ex.Message}");
             }
         }
 
@@ -101,7 +101,7 @@ namespace EPICS.Server.Controllers
             catch (Exception ex)
             {
                 // Log the exception if needed
-                return StatusCode(500, $"An error occurred: {ex.Message}");
+                return StatusCode(500, $"An error occurred Deleting user type by Id {id}: {ex.Message}");
             }
         }
     }

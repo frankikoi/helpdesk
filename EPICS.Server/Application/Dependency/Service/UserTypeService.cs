@@ -28,7 +28,7 @@ namespace EPICS.Server.Application.Dependency.Service
 
                 var userTypesDTO = _mapper.Map<List<GetUserTypeDTO>>(userTypes);
 
-                return ResponseHelper.BuildSuccess<List<GetUserTypeDTO>>("User Type retrieved successfully.", userTypesDTO);
+                return ResponseHelper.BuildSuccess("User Type retrieved successfully.", userTypesDTO);
             }
             catch (Exception ex)
             {
@@ -103,14 +103,14 @@ namespace EPICS.Server.Application.Dependency.Service
             {
                 var existingUserType = await GetByIntIdAsync(id);
                 if (existingUserType == null)
-                    return ResponseHelper.BuildFailure<bool>($"Obligor info id: {id} not found for deletion.");
+                    return ResponseHelper.BuildFailure<bool>($"User Type id: {id} not found for deletion.");
 
                 Delete(existingUserType);
-                return ResponseHelper.BuildSuccess("Obligor info deleted successfully.", true);
+                return ResponseHelper.BuildSuccess("User Type deleted successfully.", true);
             }
             catch (Exception ex)
             {
-                return ResponseHelper.BuildFailure<bool>($"An error occurred while deleting obligor info: {ex.Message}");
+                return ResponseHelper.BuildFailure<bool>($"An error occurred while deleting User Type: {ex.Message}");
             }
 
 
