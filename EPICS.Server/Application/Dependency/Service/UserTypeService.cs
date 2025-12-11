@@ -57,8 +57,6 @@ namespace EPICS.Server.Application.Dependency.Service
 
         public async Task<ResultResponse<GetUserTypeDTO>> SaveUserType(SaveUserTypeDTO userTypeDTO)
         {
-            if (userTypeDTO == null)
-                return ResponseHelper.BuildFailure<GetUserTypeDTO>("Passed User Type is null");
 
             await using var transaction = await _context.Database.BeginTransactionAsync();
             try
@@ -97,6 +95,7 @@ namespace EPICS.Server.Application.Dependency.Service
             }
         }
 
+
         public async Task<ResultResponse<bool>> DeleteUserTypeById(int id)
         {
             try
@@ -106,7 +105,7 @@ namespace EPICS.Server.Application.Dependency.Service
                     return ResponseHelper.BuildFailure<bool>($"User Type id: {id} not found for deletion.");
 
                 Delete(existingUserType);
-                return ResponseHelper.BuildSuccess("User Type deleted successfully.", true);
+                return ResponseHelper.BuildSuccess($"User Type Id {id} deleted successfully.", true);
             }
             catch (Exception ex)
             {

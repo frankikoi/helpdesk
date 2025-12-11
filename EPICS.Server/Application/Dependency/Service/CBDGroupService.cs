@@ -56,8 +56,6 @@ namespace EPICS.Server.Application.Dependency.Service
 
         public async Task<ResultResponse<GetCBDGroupDTO>> CreateCBDGroup(CreateCBDGroupDTO cbdGroupDTO)
         {
-            if (cbdGroupDTO == null || cbdGroupDTO.CBDGroupId != 0)
-                return ResponseHelper.BuildFailure<GetCBDGroupDTO>("CBDGroup is null or Id must be 0 when creating.");
 
             await using var transaction = await _context.Database.BeginTransactionAsync();
             try
@@ -68,11 +66,11 @@ namespace EPICS.Server.Application.Dependency.Service
                 // Save entity
                 await SaveAsync(cbdGroup);
 
-                // Commit transaction
-                await transaction.CommitAsync();
-
                 // Map back to DTO for response
                 var savedEntity = _mapper.Map<GetCBDGroupDTO>(cbdGroup);
+
+                // Commit transaction
+                await transaction.CommitAsync();
 
                 return ResponseHelper.BuildSuccess("CBD Group created successfully.", savedEntity);
             }
@@ -87,9 +85,6 @@ namespace EPICS.Server.Application.Dependency.Service
 
         public async Task<ResultResponse<GetCBDGroupDTO>> UpdateCBDGroup(UpdateCBDGroupDTO cbdGroupDTO)
         {
-            if (cbdGroupDTO == null || cbdGroupDTO.CBDGroupId <= 0)
-                return ResponseHelper.BuildFailure<GetCBDGroupDTO>("CBDGroup is null or Id must be greater than 0 when updating.");
-
             await using var transaction = await _context.Database.BeginTransactionAsync();
             try
             {
@@ -107,11 +102,13 @@ namespace EPICS.Server.Application.Dependency.Service
                 // Save changes
                 await SaveAsync(cbdGroup);
 
+                // Map back to DTO for response
+                var savedEntity = _mapper.Map<GetCBDGroupDTO>(cbdGroup);
+
                 // Commit transaction
                 await transaction.CommitAsync();
 
-                // Map back to DTO for response
-                var savedEntity = _mapper.Map<GetCBDGroupDTO>(cbdGroup);
+       
 
                 return ResponseHelper.BuildSuccess("CBD Group updated successfully.", savedEntity);
             }

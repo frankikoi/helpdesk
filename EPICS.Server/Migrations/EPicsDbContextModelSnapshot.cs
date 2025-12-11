@@ -22,6 +22,117 @@ namespace EPICS.Server.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("EPICS.Server.Domain.Model.CBDGroup", b =>
+                {
+                    b.Property<long>("CBDGroupId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("CBDGroupId"));
+
+                    b.Property<string>("CBDGroupName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Remarks")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("RowVersion")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("CBDGroupId");
+
+                    b.ToTable("tbl_CBDGroups");
+                });
+
+            modelBuilder.Entity("EPICS.Server.Domain.Model.Currency", b =>
+                {
+                    b.Property<int>("CurrencyId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CurrencyId"));
+
+                    b.Property<string>("CCYCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CCYDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("DecimalPlaces")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("RowVersion")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("CurrencyId");
+
+                    b.ToTable("tbl_Currencys");
+                });
+
+            modelBuilder.Entity("EPICS.Server.Domain.Model.Customer", b =>
+                {
+                    b.Property<long>("CustomerId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("CustomerId"));
+
+                    b.Property<string>("CIFCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CustomerName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LegalAddress")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MailingAddress")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("RowVersion")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("CustomerId");
+
+                    b.ToTable("tbl_Customers");
+                });
+
             modelBuilder.Entity("EPICS.Server.Domain.Model.Department", b =>
                 {
                     b.Property<int>("DepartmentId")
@@ -53,7 +164,50 @@ namespace EPICS.Server.Migrations
 
                     b.HasKey("DepartmentId");
 
-                    b.ToTable("tbl_Department");
+                    b.ToTable("tbl_Departments");
+                });
+
+            modelBuilder.Entity("EPICS.Server.Domain.Model.GeneralSetting", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ItemsPerPageView")
+                        .HasColumnType("int");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("LockOutLimit")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PassKeyReset")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("PasswordDuration")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PasswordMaxLength")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PasswordMinLength")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("RowVersion")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("tbl_GeneralSettings");
                 });
 
             modelBuilder.Entity("EPICS.Server.Domain.Model.User", b =>
@@ -119,6 +273,28 @@ namespace EPICS.Server.Migrations
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
 
                     b.ToTable("AspNetUsers", (string)null);
+                });
+
+            modelBuilder.Entity("EPICS.Server.Domain.Model.UserAccessible", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DepartmentId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("HasAccess")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("tbl_UserAccessibles");
                 });
 
             modelBuilder.Entity("EPICS.Server.Domain.Model.UserType", b =>

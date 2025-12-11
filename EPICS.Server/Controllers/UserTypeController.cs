@@ -44,9 +44,6 @@ namespace EPICS.Server.Controllers
 
             try
             {
-                if (id <= 0)
-                    return BadRequest("Invalid ID provided.");
-
                 var result = await _userTypeService.GetUserTypeById(id);
                 if (result.Success)
                 {

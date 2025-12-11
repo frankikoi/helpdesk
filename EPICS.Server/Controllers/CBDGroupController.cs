@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EPICS.Server.Application.Dependency.Interface;
 using EPICS.Server.Application.DTO.CBDGroupDTO;
+using EPICS.Server.Application.Helpers.Utilities;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -62,8 +63,8 @@ namespace EPICS.Server.Controllers
         [HttpPost("CreateCBDGroup")]
         public async Task<IActionResult> CreateCBDGroup([FromBody] CreateCBDGroupDTO cbdGroupDTO)
         {
-            if (cbdGroupDTO == null)
-                return BadRequest("CBD Group cannot be null");
+            if (cbdGroupDTO == null || cbdGroupDTO.CBDGroupId != 0)
+                return BadRequest("CBDGroup is null or Id must be 0 when creating.");
 
             try
             {
@@ -82,8 +83,8 @@ namespace EPICS.Server.Controllers
         [HttpPut("UpdateCBDGroup")]
         public async Task<IActionResult> UpdateCBDGroup([FromBody] UpdateCBDGroupDTO cbdGroupDTO)
         {
-            if (cbdGroupDTO == null)
-                return BadRequest("CBD Group cannot be null");
+            if (cbdGroupDTO == null || cbdGroupDTO.CBDGroupId <= 0)
+                return BadRequest("CBDGroup is null or Id must be greater than 0 when updating.");
 
             try
             {

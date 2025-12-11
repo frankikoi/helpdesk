@@ -12,8 +12,16 @@ namespace EPICS.Server.Data
 
         public DbSet<UserType> tbl_UserTypes { get; set; }
 
-        public DbSet<Department> tbl_Department { get;set; }
+        public DbSet<Department> tbl_Departments { get;set; }
 
-        public DbSet<CBDGroup> tbl_CBDGroup { get; set; }
+        public DbSet<CBDGroup> tbl_CBDGroups { get; set; }
+
+        public DbSet<Currency> tbl_Currencys { get; set; }
+
+        public DbSet<UserAccessible> tbl_UserAccessibles { get; set; }
+
+        public DbSet<GeneralSetting> tbl_GeneralSettings { get; set;}
+
+        public DbSet<Customer> tbl_Customers{ get; set; }
     }
 }

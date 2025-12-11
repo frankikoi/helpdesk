@@ -59,8 +59,6 @@ namespace EPICS.Server.Application.Dependency.Service
        
         public async Task<ResultResponse<GetDepartmentDTO>> CreateDepartment(CreateDepartmentDTO departmentDTO)
         {
-            if (departmentDTO == null)
-                return ResponseHelper.BuildFailure<GetDepartmentDTO>("Passed Department is null");
 
             using var transaction = await _context.Database.BeginTransactionAsync();
             try
@@ -68,9 +66,11 @@ namespace EPICS.Server.Application.Dependency.Service
                 var department = _mapper.Map<Department>(departmentDTO);
 
                 await SaveAsync(department);
-                await transaction.CommitAsync();
 
                 var savedEntity = _mapper.Map<GetDepartmentDTO>(department);
+
+                await transaction.CommitAsync();
+
                 return ResponseHelper.BuildSuccess("Department created successfully.", savedEntity);
             }
             catch (Exception ex)
@@ -82,9 +82,6 @@ namespace EPICS.Server.Application.Dependency.Service
 
         public async Task<ResultResponse<GetDepartmentDTO>> UpdateDepartment(UpdateDepartmentDTO departmentDTO)
         {
-            if (departmentDTO == null)
-                return ResponseHelper.BuildFailure<GetDepartmentDTO>("Passed Department is null");
-
             using var transaction = await _context.Database.BeginTransactionAsync();
             try
             {
@@ -98,9 +95,11 @@ namespace EPICS.Server.Application.Dependency.Service
                 _mapper.Map(departmentDTO, department);
 
                 await SaveAsync(department);
-                await transaction.CommitAsync();
 
                 var savedEntity = _mapper.Map<GetDepartmentDTO>(department);
+
+                await transaction.CommitAsync();
+
                 return ResponseHelper.BuildSuccess("Department updated successfully.", savedEntity);
             }
             catch (Exception ex)

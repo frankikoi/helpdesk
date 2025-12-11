@@ -20,6 +20,10 @@ builder.Services.AddAutoMapper(typeof(AppMapperProfile).Assembly);
 builder.Services.AddScoped<IUserTypeService, UserTypeService>();
 builder.Services.AddScoped<IDepartmentService, DepartmentService>();
 builder.Services.AddScoped<ICBDGroupService, CBDGroupService>();
+builder.Services.AddScoped<ICurrencyService, CurrencyService>();
+builder.Services.AddScoped<IUserAccessibleService, UserAccessibleService>();
+builder.Services.AddScoped<IGeneralSettingService, GeneralSettingService>();
+builder.Services.AddScoped<ICustomerService, CustomerService>();
 
 #endregion
 

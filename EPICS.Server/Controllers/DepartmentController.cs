@@ -67,8 +67,8 @@ namespace EPICS.Server.Controllers
         [HttpPost("CreateDepartment")]
         public async Task<IActionResult> CreateDepartment([FromBody] CreateDepartmentDTO departmentDTO)
         {
-            if (departmentDTO == null)
-                return BadRequest("Department cannot be null");
+            if (departmentDTO == null || departmentDTO.DepartmentId != 0)
+                return BadRequest("Department is null or Id must be 0 when creating.");
 
             try
             {
@@ -88,8 +88,8 @@ namespace EPICS.Server.Controllers
         [HttpPut("UpdateDepartment")]
         public async Task<IActionResult> UpdateDepartment([FromBody] UpdateDepartmentDTO departmentDTO)
         {
-            if (departmentDTO == null)
-                return BadRequest("Department cannot be null");
+            if (departmentDTO == null || departmentDTO.DepartmentId != 0)
+                return BadRequest("Department is null or Id must be greater than 0 when updating.");
 
             try
             {
