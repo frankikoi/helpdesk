@@ -3,17 +3,23 @@ using EPICS.Server.Application.Dependency.Service;
 using EPICS.Server.Data;
 using EPICS.Server.Domain.Mapping;
 using EPICS.Server.Domain.Model;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Serilog;
+using System.Security.Claims;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
 #region AutoMapper
 // Scan the assembly containing AppMapperProfile for all profiles
 builder.Services.AddAutoMapper(typeof(AppMapperProfile).Assembly);
+
 #endregion
 
+builder.Services.AddHttpContextAccessor();
 
 #region Services Register
 
@@ -24,6 +30,9 @@ builder.Services.AddScoped<ICurrencyService, CurrencyService>();
 builder.Services.AddScoped<IUserAccessibleService, UserAccessibleService>();
 builder.Services.AddScoped<IGeneralSettingService, GeneralSettingService>();
 builder.Services.AddScoped<ICustomerService, CustomerService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IJwtService, JwtService>();
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 #endregion
 
@@ -45,14 +54,63 @@ builder.Services.AddDbContext<EPicsDbContext>(options =>
 #endregion
 
 #region Identity
+// Add Identity
 builder.Services.AddIdentity<User, IdentityRole>(options =>
 {
     options.Password.RequireDigit = true;
-    options.Password.RequiredLength = 8;
+    options.Password.RequiredLength = 6;
+    options.Password.RequireNonAlphanumeric = false;
     options.Password.RequireUppercase = true;
+    options.Password.RequireLowercase = true;
 })
-.AddEntityFrameworkStores<EPicsDbContext>()
-.AddDefaultTokenProviders();
+    .AddEntityFrameworkStores<EPicsDbContext>()
+    .AddDefaultTokenProviders();
+#endregion
+
+#region Authentication with JWT
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidIssuer = builder.Configuration["Jwt:Issuer"],
+        ValidateAudience = true,
+        ValidAudiences = builder.Configuration.GetSection("Jwt:Audiences").Get<string[]>(),
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(
+            Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"])),
+        ClockSkew = TimeSpan.Zero,
+        RoleClaimType = ClaimTypes.Role // important for [Authorize(Roles = "...")]
+    };
+    options.Events = new JwtBearerEvents
+    {
+        OnChallenge = context =>
+        {
+            context.HandleResponse();
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return Task.CompletedTask;
+        }
+    };
+});
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowFrontend",
+        policy =>
+        {
+            policy.WithOrigins("https://localhost:61219") // your frontend origin
+                  .AllowAnyHeader()
+                  .AllowAnyMethod()
+                  .AllowCredentials();
+        });
+});
+
 #endregion
 
 builder.Services.AddControllers();
@@ -61,7 +119,12 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
-
+// Seed initial data
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    await DataSeeder.SeedAync(services);
+}
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
@@ -71,7 +134,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
-
+app.UseCors("AllowFrontend");
 app.UseHttpsRedirection();
 app.UseAuthentication();   
 app.UseAuthorization();

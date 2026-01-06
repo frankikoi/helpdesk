@@ -23,5 +23,7 @@ namespace EPICS.Server.Data
         public DbSet<GeneralSetting> tbl_GeneralSettings { get; set;}
 
         public DbSet<Customer> tbl_Customers{ get; set; }
+
+        public DbSet<RefreshToken> tbl_RefreshTokens { get; set; }
     }
 }

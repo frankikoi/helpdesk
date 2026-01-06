@@ -7,16 +7,20 @@ using EPICS.Server.Application.Helpers.Utilities;
 using EPICS.Server.Application.Repository.BaseRepository;
 using EPICS.Server.Data;
 using EPICS.Server.Domain.Model;
+using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
 
 namespace EPICS.Server.Application.Dependency.Service
 {
     public class DepartmentService : BaseRepository<Department>, IDepartmentService
     {
         private readonly IMapper _mapper;
+        private readonly ICurrentUserService _currentUserService;
 
-        public DepartmentService(EPicsDbContext context, IMapper mapper) : base(context)
+        public DepartmentService(EPicsDbContext context, IMapper mapper, ICurrentUserService currentUserService) : base(context)
         {
             _mapper = mapper;
+            _currentUserService = currentUserService;
         }
 
         public async Task<ResultResponse<List<GetDepartmentDTO>>> GetAllDepartment()
@@ -63,8 +67,8 @@ namespace EPICS.Server.Application.Dependency.Service
             using var transaction = await _context.Database.BeginTransactionAsync();
             try
             {
+                departmentDTO.CreatedBy = _currentUserService.GetEmail();
                 var department = _mapper.Map<Department>(departmentDTO);
-
                 await SaveAsync(department);
 
                 var savedEntity = _mapper.Map<GetDepartmentDTO>(department);
@@ -85,6 +89,7 @@ namespace EPICS.Server.Application.Dependency.Service
             using var transaction = await _context.Database.BeginTransactionAsync();
             try
             {
+                departmentDTO.LastModifiedBy = _currentUserService.GetEmail();
                 var department = await GetByIntIdAsync(departmentDTO.DepartmentId);
                 if (department == null)
                 {
@@ -129,6 +134,52 @@ namespace EPICS.Server.Application.Dependency.Service
                 return ResponseHelper.BuildFailure<bool>($"An error occurred while deleting department id {departmentId}: {ex.Message}");
             }
         }
+
+        public async Task<ResultResponse<string>> ValidateForCreate(CreateDepartmentDTO departmentDTO)
+        {
+            if (string.IsNullOrWhiteSpace(departmentDTO.DepartmentName))
+                return ResponseHelper.BuildFailure<string>("Department name is required.");
+
+            if (string.IsNullOrWhiteSpace(departmentDTO.Remarks))
+                return ResponseHelper.BuildFailure<string>("Remarks are required.");
+
+            var exists = await _context.tbl_Departments
+                .AnyAsync(d => d.DepartmentName == departmentDTO.DepartmentName && !d.IsDeleted);
+
+            if (exists)
+                return ResponseHelper.BuildFailure<string>("Department name already exists.");
+
+            return ResponseHelper.BuildSuccess("Valid Department", "Valid Department");
+        }
+
+        public async Task<ResultResponse<string>> ValidateForUpdate(UpdateDepartmentDTO departmentDTO)
+        {
+            if (departmentDTO.DepartmentId <= 0)
+                return ResponseHelper.BuildFailure<string>("Invalid Department Id.");
+
+            var department = await _context.tbl_Departments
+                .FirstOrDefaultAsync(d => d.DepartmentId == departmentDTO.DepartmentId && !d.IsDeleted);
+
+            if (department == null)
+                return ResponseHelper.BuildFailure<string>("Department does not exist.");
+
+            if (string.IsNullOrWhiteSpace(departmentDTO.DepartmentName))
+                return ResponseHelper.BuildFailure<string>("Department name is required.");
+
+            if (string.IsNullOrWhiteSpace(departmentDTO.Remarks))
+                return ResponseHelper.BuildFailure<string>("Remarks are required.");
+
+            var exists = await _context.tbl_Departments
+                .AnyAsync(d => d.DepartmentName == departmentDTO.DepartmentName
+                               && d.DepartmentId != departmentDTO.DepartmentId
+                               && !d.IsDeleted);
+
+            if (exists)
+                return ResponseHelper.BuildFailure<string>("Another department with the same name already exists.");
+
+            return ResponseHelper.BuildSuccess("Valid Department update", "Valid Department update");
+        }
+
 
     }
 }

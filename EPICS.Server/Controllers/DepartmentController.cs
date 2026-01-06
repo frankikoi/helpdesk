@@ -2,11 +2,13 @@
 using EPICS.Server.Application.Dependency.Service;
 using EPICS.Server.Application.DTO.DepartmentDTO;
 using EPICS.Server.Application.DTO.UserTypeDTO;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EPICS.Server.Controllers
 {
+    [Authorize(Roles = "Administrator")]
     [Route("api/[controller]")]
     [ApiController]
     public class DepartmentController : ControllerBase
@@ -67,14 +69,15 @@ namespace EPICS.Server.Controllers
         [HttpPost("CreateDepartment")]
         public async Task<IActionResult> CreateDepartment([FromBody] CreateDepartmentDTO departmentDTO)
         {
-            if (departmentDTO == null || departmentDTO.DepartmentId != 0)
-                return BadRequest("Department is null or Id must be 0 when creating.");
+            var isDepartmentValid = await _departmentService.ValidateForCreate(departmentDTO);
+            if (!isDepartmentValid.Success)
+                return BadRequest(new { message = isDepartmentValid.Message });
 
             try
             {
                 var result = await _departmentService.CreateDepartment(departmentDTO);
                 if (result.Success)
-                    return Ok(result);
+                    return Ok(result); 
 
                 return BadRequest(result);
             }
@@ -88,7 +91,7 @@ namespace EPICS.Server.Controllers
         [HttpPut("UpdateDepartment")]
         public async Task<IActionResult> UpdateDepartment([FromBody] UpdateDepartmentDTO departmentDTO)
         {
-            if (departmentDTO == null || departmentDTO.DepartmentId != 0)
+            if (departmentDTO == null || departmentDTO.DepartmentId == 0)
                 return BadRequest("Department is null or Id must be greater than 0 when updating.");
 
             try

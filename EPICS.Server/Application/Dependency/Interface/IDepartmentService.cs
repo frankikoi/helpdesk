@@ -18,7 +18,11 @@ namespace EPICS.Server.Application.Dependency.Interface
 
         Task<ResultResponse<GetDepartmentDTO>> UpdateDepartment(UpdateDepartmentDTO departmentDTO);
 
-
         Task<ResultResponse<bool>> DeleteDepartmentById(int departmentId);
+
+        Task<ResultResponse<string>> ValidateForCreate(CreateDepartmentDTO departmentDTO);
+
+        Task<ResultResponse<string>> ValidateForUpdate(UpdateDepartmentDTO departmentDTO);
+
     }
 }

@@ -30,7 +30,7 @@ function LandingPage() {
     }
 
     return (
-        <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black text-white">
+        <div className="flex flex-col items-center justify-center">
             <h1 className="text-3xl md:text-4xl font-extrabold tracking-wide mb-4">
                 Page Under Construction
             </h1>

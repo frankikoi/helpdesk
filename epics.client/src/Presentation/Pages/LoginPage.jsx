@@ -1,31 +1,39 @@
 import React, { useState, useEffect } from "react";
-import axios from "axios";
+import { toast } from "react-hot-toast";
 import { useNavigate, Navigate } from "react-router-dom";
 import Swal from "sweetalert2";
 
-import { LogIn, User, Lock, Dice1, Dice2, Dice3, Dice4, Dice5, Dice6 } from "lucide-react";
+import { LogIn, User, Lock, Loader2, Dice1, Dice2, Dice3, Dice4, Dice5, Dice6 } from "lucide-react";
 import withReactContent from "sweetalert2-react-content";
+import * as  loginApi from "@/Infastructure/Api/loginApi";
+import { hasValidSession, clearSession } from "@/utils/authStorage";
 
 const Login = () => {
-    const [formData, setFormData] = useState({
+    const [loginData, setLoginData] = useState({
         email: "",
         password: ""
     });
     const [redirect, setRedirect] = useState(false);
+    const [loading, setLoading] = useState(false); // NEW state
+    const [errorMessage, setErrorMessage] = useState("");
     const MySwal = withReactContent(Swal);
-    const navigate = useNavigate()
+    const navigate = useNavigate();
 
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setLoginData((prev) => ({ ...prev, [name]: value }));
+    };
+
+ 
     const DiceRoller = () => {
         const diceIcons = [Dice1, Dice2, Dice3, Dice4, Dice5, Dice6];
         const [current, setCurrent] = useState(0);
 
         useEffect(() => {
             const interval = setInterval(() => {
-                // pick a random face each tick
                 const randomFace = Math.floor(Math.random() * diceIcons.length);
                 setCurrent(randomFace);
-            }, 200); // change every 200ms
-
+            }, 200);
             return () => clearInterval(interval);
         }, []);
 
@@ -38,26 +46,39 @@ const Login = () => {
         );
     };
 
-    const handleChange = (e) => {
-        const { name, value } = e.target;
-        setFormData((prev) => ({
-            ...prev,
-            [name]: value
-        }));
+
+    const handleLogin = async (e) => {
+        e.preventDefault();
+        setLoading(true);
+        setErrorMessage("");
+
+        try {
+            const response = await loginApi.login(loginData);
+
+            const token = response.item.token;
+            const refreshToken = response.item.refreshToken;
+
+            localStorage.setItem("jwt", token);
+            localStorage.setItem("refreshToken", refreshToken);
+            navigate("/landing");
+        } catch (err) {
+            clearSession();
+            const message =
+                err.response?.data?.message || "Login failed. Please check your credentials.";
+            setErrorMessage(message);
+            toast.error(message);
+        } finally {
+            setLoading(false);
+        }
     };
 
-    //const handleSubmit = (e) => {
-    //    e.preventDefault();
+    useEffect(() => {
+        if (hasValidSession()) {
+            navigate("/landing", { replace: true });
+        }
+    }, [navigate]);
 
-    //    MySwal.fire({
-    //        title: "Page is still in creation...",
-    //        allowOutsideClick: false,
-    //        html: <DiceRoller />,
-    //        didOpen: () => {
-    //            Swal.showLoading();
-    //        }
-    //    });
-    //};
+
 
     if (redirect) {
         return <Navigate to="/" />;
@@ -65,7 +86,6 @@ const Login = () => {
 
     return (
         <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 p-4 font-sans">
-            {/* Logo + system title */}
             <div className="text-center mb-8">
                 <img src="/Mufg Logo.png" alt="Logo" className="mx-auto w-72" />
                 <span className="block mt-2 text-2xl font-semibold text-gray-800">
@@ -73,7 +93,6 @@ const Login = () => {
                 </span>
             </div>
 
-            {/* Login Card */}
             <div className="bg-white shadow-xl rounded-xl w-full max-w-md">
                 <div className="p-8">
                     <header className="text-center mb-6">
@@ -83,12 +102,9 @@ const Login = () => {
                         </div>
                     </header>
 
-                    <form>
+                    <form onSubmit={handleLogin}>
                         <div className="mb-4">
-                            <label
-                                className="block text-gray-700 text-sm font-medium mb-2"
-                                htmlFor="email"
-                            >
+                            <label className="block text-gray-700 text-sm font-medium mb-2" htmlFor="email">
                                 Email
                             </label>
                             <div className="relative">
@@ -99,7 +115,7 @@ const Login = () => {
                                     name="email"
                                     type="email"
                                     placeholder="you@example.com"
-                                    value={formData.email}
+                                    value={loginData.email}
                                     onChange={handleChange}
                                     required
                                 />
@@ -107,10 +123,7 @@ const Login = () => {
                         </div>
 
                         <div className="mb-6">
-                            <label
-                                className="block text-gray-700 text-sm font-medium mb-2"
-                                htmlFor="password"
-                            >
+                            <label className="block text-gray-700 text-sm font-medium mb-2" htmlFor="password">
                                 Password
                             </label>
                             <div className="relative">
@@ -121,21 +134,34 @@ const Login = () => {
                                     name="password"
                                     type="password"
                                     placeholder="********"
-                                    value={formData.password}
+                                    value={loginData.password}
                                     onChange={handleChange}
                                     required
                                 />
                             </div>
                         </div>
 
-                        {/*type="submit"*/}
                         <button
-                            className="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-2 rounded shadow focus:outline-none focus:ring-2 focus:ring-red-400 focus:ring-offset-2 disabled:opacity-50"
-                            onClick={() => navigate("/landing") }
-
+                            type="submit"
+                            disabled={loading}
+                            className="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-2 rounded shadow 
+               focus:outline-none focus:ring-2 focus:ring-red-400 focus:ring-offset-2 
+               disabled:opacity-70 flex items-center justify-center 
+               transition-all duration-300 ease-in-out"
                         >
-                            Sign In
+                            {loading ? (
+                                <span className="flex items-center space-x-2 animate-fade-in">
+                                    <Loader2 className="animate-spin h-5 w-5" />
+                                    <span className="tracking-wide">Signing in...</span>
+                                </span>
+                            ) : (
+                                <span className="animate-fade-in">Sign In</span>
+                            )}
                         </button>
+                        {errorMessage && (
+                            <p className="mt-4 text-red-600 text-sm text-center">{errorMessage}</p>
+                        )}
+
                     </form>
 
                     <footer className="mt-6 text-center">
